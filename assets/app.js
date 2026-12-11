@@ -2182,12 +2182,18 @@ function setupLeadCard(diagnosis) {
           product: diagnosis.product,
           roofManufacturer: diagnosis.roofManufacturer,
           roofProduct: diagnosis.roofProduct,
+          source: MITSUMORI_SOURCE,
           timestamp: new Date(diagnosis.timestamp).toISOString()
         })
       });
       let reply = null;
-      try { reply = JSON.parse(await res.text()); } catch (_) { /* 返事が読めない */ }
-      if (!res.ok || !reply || reply.result !== 'ok') throw new Error('受信を確認できませんでした');
+      let replyText = '';
+      try { replyText = await res.text(); reply = JSON.parse(replyText); } catch (_) { /* 返事が読めない */ }
+      if (!res.ok || !reply || reply.result !== 'ok') {
+        // 原因調査用：HTTPステータスと返ってきた本文の先頭200文字を記録する（画面の表示は変えない）。
+        console.error('[相談フォーム] 受信を確認できませんでした: HTTP ' + res.status + ' / 返事: ' + String(replyText).slice(0, 200));
+        throw new Error('受信を確認できませんでした');
+      }
       showLeadMessage('✅ 送信しました。担当者よりご連絡いたします。', false);
       form.reset();
       track('form_sent');
