@@ -347,10 +347,3 @@ main.has-line-bar { padding-bottom: calc(150px + var(--safe-bottom)); }
 .skip-note { font-size:15px; }
 .optional-tag { font-size:12px; }
 .self-check-sub { font-size:15px; line-height:1.6; color:#374151; }
-
-/* 2026-12 機能を絞る：3社比較・診断履歴・URL共有は表示しない（下のタブバーごと隠す） */
-.bottom-nav, #share-card { display: none !important; }
-main { padding-bottom: calc(30px + var(--safe-bottom)); }
-.sticky-cta { bottom: calc(8px + var(--safe-bottom)); }
-.result-line-bar { bottom: 0; padding-bottom: calc(6px + var(--safe-bottom)); }
-main.has-line-bar { padding-bottom: calc(100px + var(--safe-bottom)); }
