@@ -54,7 +54,7 @@
 
       <div class="sample-btns sample-btns-top">
           <span class="sample-label">見本で試す（入力のお手本が入ります）：</span>
-          <button class="btn-sample" onclick="loadSample('danger')">①あやしい見積り</button>
+          <button class="btn-sample" onclick="loadSample('danger')">①確認点が多い見積り</button>
           <button class="btn-sample" onclick="loadSample('cheap')">②安すぎる見積り</button>
           <button class="btn-sample" onclick="loadSample('good')">③適正な見積り</button>
       </div>
@@ -62,7 +62,7 @@
       <div class="card">
         <h2><span class="step-num">1</span> 見積書を読み込む（任意）</h2>
         <div class="after-read-guide">📷 <b>写真・PDFを読み込んだ方へ</b><br>自動で入った「工事の種類・面積・金額」を確認して、下の<b>「この内容で診断する」を押すだけでOK</b>です。</div>
-        <div class="hint">写真（JPG/PNG）またはPDFを選ぶと、金額や面積、塗料の種類などをAIが自動で読み取ってフォームに入力します。読み込まなくても、下のフォームに直接入力すれば診断できます。<b>見積書が何枚かある場合は、表紙と内訳をまとめて選んでください（最大5枚）。</b></div>
+        <div class="hint">写真（JPG/PNG）またはPDFを選ぶと、金額や面積、塗料の種類などを自動で読み取ってフォームに入力します（文字の読み取りなので、手書きや斜めの写真は読み違えることがあります）。読み込まなくても、下のフォームに直接入力すれば診断できます。<b>見積書が何枚かある場合は、表紙と内訳をまとめて選んでください（最大5枚）。</b></div>
         <div id="lib-status"></div>
         <div id="drop-zone">
           <p class="big">📄 ここに見積書をドラッグ＆ドロップ</p>
@@ -174,7 +174,7 @@
             <input type="number" id="total-price" min="0.1" step="any" placeholder="例）135" inputmode="decimal">
           </div>
           <div class="form-group">
-            <label>使われている塗料のグレード（分かれば選択）<span id="grade-auto" class="auto-tag" style="display:none;">AIが検出</span></label>
+            <label>使われている塗料のグレード（分かれば選択）<span id="grade-auto" class="auto-tag" style="display:none;">自動で検出</span></label>
             <select id="paint-grade">
               <option value="unknown">わからない・書いていない</option>
               <option value="urethane">ウレタン（今はあまり使用しないグレード）</option>
@@ -185,7 +185,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label>防水工事の工法（バルコニー防水・屋上防水を選んだ場合）<span id="method-auto" class="auto-tag" style="display:none;">AIが検出</span></label>
+            <label>防水工事の工法（バルコニー防水・屋上防水を選んだ場合）<span id="method-auto" class="auto-tag" style="display:none;">自動で検出</span></label>
             <select id="waterproof-method">
               <option value="unknown">わからない・書いていない</option>
               <option value="urethane" selected>ウレタン防水（密着・通気緩衝工法など）</option>
@@ -384,6 +384,7 @@
           <div id="price-judgement-badge" class="price-judgement-badge"></div>
           <p id="price-judgement-hint" class="price-judgement-hint" style="display:none;"></p>
           <ul id="price-judgement-points" class="price-judgement-points"></ul>
+          <p class="price-judgement-hint" style="font-size:13px;">※目安は飯島防水の標準的な単価をもとにした計算です。建物の形・傷み具合・使う材料で金額は変わるため、「高い・安い」だけで判断せず、工事の中身と合わせてご確認ください。</p>
         </div>
 
         <div class="card diag-only">
@@ -402,7 +403,7 @@
         </div>
 
         <div class="card diag-only">
-          <h2>👨‍🏫 AI診断士による、やさしい解説</h2>
+          <h2>👨‍🏫 やさしい解説（まとめ）</h2>
           <div id="ai-explain"></div>
         </div>
 
