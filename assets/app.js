@@ -1026,12 +1026,12 @@ function applyExtractedData(d, roofInfo) {
   summaryRows.push(['見積金額', priceYenText], ['保証', warrantyText]);
   const summaryHtml = `
     <div class="ai-summary-card">
-      <h3>🤖 AI読み取り結果</h3>
+      <h3>📄 自動読み取りの結果</h3>
       <ul class="ai-summary-list">${summaryRows.map(([label, value]) => `<li><span class="ai-summary-label">${label}</span><span class="ai-summary-value">${value}</span></li>`).join('')}</ul>
     </div>`;
 
   const reportBox = document.getElementById('ai-report');
-  reportBox.innerHTML = `${summaryHtml}<h3>🤖 AI読み取りレポート</h3><ul>${reportLines.map(l => `<li>${l}</li>`).join('')}</ul><p style="margin:8px 0 0;color:#a0733a;font-size:11px;">※文字認識には誤読の可能性があります。診断前に必ず内容をご確認・修正ください。</p><button type="button" class="btn-primary ai-summary-confirm-btn" onclick="scrollToDiagForm()">内容を確認して診断へ</button>`;
+  reportBox.innerHTML = `${summaryHtml}<h3>📄 自動読み取りのレポート</h3><ul>${reportLines.map(l => `<li>${l}</li>`).join('')}</ul><p style="margin:8px 0 0;color:#a0733a;font-size:11px;">※文字認識には誤読の可能性があります。診断前に必ず内容をご確認・修正ください。</p><button type="button" class="btn-primary ai-summary-confirm-btn" onclick="scrollToDiagForm()">内容を確認して診断へ</button>`;
   reportBox.style.display = 'block';
   reportBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
@@ -1055,18 +1055,18 @@ function getScoreMeaning(score) {
   return 'リスクが高い内容です。契約を急がず、専門家に見積書を見てもらいましょう。';
 }
 
-// 価格判定を6段階（🟢おおむね妥当 / 🟡やや高め / 🔴高すぎる可能性 / 🟡やや安め / 🔴安すぎる可能性 / ⚪判断材料不足）で返す。
+// 価格判定を6段階（🟢おおむね妥当 / 🟡やや高め / 🟠目安より大きく高め / 🟡やや安め / 🟠目安より大きく安め / ⚪判断材料不足）で返す。
 // 施工面積が未入力（expectedMinManが0）、または見積提示総額が未入力（price）の場合は、
 // 無理に🟢🟡🔴で判定せず「⚪ 判断材料不足」とする。
 function getPriceJudgement(price, expectedMinMan, expectedMaxMan) {
   if (!(expectedMinMan > 0) || !(price > 0)) {
     return { icon: '⚪', label: '判断材料不足', tone: 'neutral' };
   }
-  if (price < expectedMinMan * 0.75) return { icon: '🔴', label: '安すぎる可能性', tone: 'danger' };
+  if (price < expectedMinMan * 0.75) return { icon: '🟠', label: '目安より大きく安め', tone: 'danger' };
   if (price < expectedMinMan * 0.9) return { icon: '🟡', label: 'やや安め', tone: 'warn' };
   if (price <= expectedMaxMan * 1.15) return { icon: '🟢', label: 'おおむね妥当', tone: 'good' };
   // 目安の上限の1.5倍を超えたら「やや高め」では済ませない（例：目安57万円に150万円で85点になっていた）
-  if (price > expectedMaxMan * 1.5) return { icon: '🔴', label: '高すぎる可能性', tone: 'danger' };
+  if (price > expectedMaxMan * 1.5) return { icon: '🟠', label: '目安より大きく高め', tone: 'danger' };
   return { icon: '🟡', label: 'やや高め', tone: 'warn' };
 }
 
@@ -1232,7 +1232,7 @@ function buildChecklist(issuesList) {
 // 既存のissueタイトル（calculateDiagnostic内のissues.pushで使われる文言）をキーに、
 // 業者にそのまま送れる質問文を対応させる。
 const ISSUE_QUESTION_TEMPLATES = {
-  '相場よりかなり安い金額です（手抜き・工程省略のリスク）': '見積書を確認したところ、相場よりかなり安い金額でした。その分、下地処理や塗装回数などの工程を省略されているのでしょうか？含まれる工程を具体的に教えてください。',
+  '相場よりかなり安い金額です（含まれる工程の確認を）': '見積書を確認したところ、相場よりかなり安い金額でした。その分、下地処理や塗装回数などの工程を省略されているのでしょうか？含まれる工程を具体的に教えてください。',
   '相場よりやや安めの金額です': '見積書を確認したところ、相場よりやや安めの金額でした。含まれる工程やグレードについて、念のため教えてください。',
   '相場よりやや高めの金額です': '見積書を確認したところ、相場よりやや高めの金額でした。金額の内訳（諸経費や仮設費など）を詳しく教えてください。',
   '「一式」表記が多く、内訳が不透明です': '見積書を確認したところ、「一式」という表記が多く、数量ごとの内訳が分かりませんでした。㎡やmごとの内訳を教えてください。',
@@ -1479,21 +1479,21 @@ function calculateDiagnostic(e) {
   // ---- 価格診断 ----
   const priceJudgement = getPriceJudgement(price, displayMinMan, displayMaxMan);
   if (displayMinMan > 0 && priceJudgement.tone !== 'neutral') {
-    if (priceJudgement.label === '高すぎる可能性') {
+    if (priceJudgement.label === '目安より大きく高め') {
       score -= 35;
-      issues.push({ level: 'danger', tag: '価格', title: '相場よりかなり高い金額です', desc: `目安となる適正相場は約${displayMinMan}万円〜${displayMaxMan}万円ですが、お見積り金額（${price}万円）はそれを大きく上回っています。工事の範囲が入力と違う（別の工事も含まれている等）か、中間業者の手数料や諸経費が大きく乗っている可能性があります。契約前に必ず内訳を確認し、別の専門業者にも見てもらいましょう。` });
+      issues.push({ level: 'danger', tag: '価格', title: '相場よりかなり高い金額です', desc: `当社の標準的な単価で計算した目安は約${displayMinMan}万円〜${displayMaxMan}万円ですが、お見積り金額（${price}万円）はそれを大きく上回っています。工事の範囲が入力と違う（別の工事も含まれている等）か、建物の条件で費用が増えている可能性があります。契約前に、工事の範囲と金額の内訳を確認しましょう。` });
       qGeneral.push('・相場と比べてかなり高い金額に感じました。工事の範囲と、金額の内訳（諸経費・仮設費・管理費など）を項目ごとに教えていただけますか？');
     } else if (priceJudgement.tone === 'danger') {
       score -= 25;
-      issues.push({ level: 'danger', tag: '価格', title: '相場よりかなり安い金額です（手抜き・工程省略のリスク）', desc: `目安となる適正相場は約${displayMinMan}万円〜${displayMaxMan}万円ですが、それを大きく下回っています。下地処理や塗装の回数、必要な部材が省かれている可能性があります。` });
+      issues.push({ level: 'danger', tag: '価格', title: '相場よりかなり安い金額です（含まれる工程の確認を）', desc: `当社の標準的な単価で計算した目安は約${displayMinMan}万円〜${displayMaxMan}万円ですが、それを大きく下回っています。下地処理や塗装の回数、必要な部材が省かれている可能性があります。` });
       qGeneral.push('・相場より大変お手頃なお見積りですが、その分どこかの工程を簡略化されているのでしょうか？下地処理や塗り回数など、含まれる工程を具体的に教えてください。');
     } else if (priceJudgement.label === 'やや安め') {
       score -= 10;
-      issues.push({ level: 'warn', tag: '価格', title: '相場よりやや安めの金額です', desc: `目安となる適正相場は約${displayMinMan}万円〜${displayMaxMan}万円ですが、それよりやや低い水準です。工程の一部が簡略化されている可能性もあるため、内容を確認しておくと安心です。` });
+      issues.push({ level: 'warn', tag: '価格', title: '相場よりやや安めの金額です', desc: `当社の標準的な単価で計算した目安は約${displayMinMan}万円〜${displayMaxMan}万円ですが、それよりやや低い水準です。工程の一部が簡略化されている可能性もあるため、内容を確認しておくと安心です。` });
       qGeneral.push('・相場よりやや控えめな金額に見えますが、含まれる工程やグレードについて念のため教えてください。');
     } else if (priceJudgement.label === 'やや高め') {
       score -= 15;
-      issues.push({ level: 'warn', tag: '価格', title: '相場よりやや高めの金額です', desc: `目安となる適正相場は約${displayMinMan}万円〜${displayMaxMan}万円ですが、それより高めの水準です。中間業者を挟んでいる場合や、諸経費が多めに計上されている可能性があります。` });
+      issues.push({ level: 'warn', tag: '価格', title: '相場よりやや高めの金額です', desc: `当社の標準的な単価で計算した目安は約${displayMinMan}万円〜${displayMaxMan}万円ですが、それより高めの水準です。工事の範囲や建物の条件によっては十分ありえる差ですが、金額の内訳を確認しておくと安心です。` });
       qGeneral.push('・相場と比較してやや高めに感じましたが、金額の内訳（諸経費や仮設費など）を詳しく教えていただけますか？');
     } else {
       if (price > displayMaxMan) {
@@ -1540,7 +1540,7 @@ function calculateDiagnostic(e) {
   // ---- 値引き・煽り文言 ----
   if (discount >= 10 || isPushy) {
     score -= 15;
-    issues.push({ level: 'danger', tag: '契約', title: '大幅な値引きや契約を急がせる表現があります', desc: 'あらかじめ金額を高く設定しておき、大幅値引きで「お得感」を演出して即決を迫る手口は、悪質な業者に多いパターンです。値引き自体が悪いわけではありませんが、根拠を確認しましょう。' });
+    issues.push({ level: 'danger', tag: '契約', title: '大幅な値引きや契約を急がせる表現があります', desc: '値引き自体が悪いわけではありませんが、大きな値引きや「今日決めれば」という条件がある場合は、値引き前の金額の根拠と、急いで決める必要があるかを確認してから判断しましょう。' });
     qGeneral.push('・大きな値引きをしていただいていますが、値引き前の金額の根拠（内訳）を教えていただけますか？また、今日契約しない場合は金額が変わりますか？');
   } else if (discount > 0) {
     issues.push({ level: 'good', tag: '契約', title: '値引きの範囲は常識的です', desc: '少額の端数調整程度の値引きであれば、特別に警戒する必要はありません。' });
@@ -1622,7 +1622,7 @@ function calculateDiagnostic(e) {
     </div>
   `).join('') || '<p style="font-size:13px;color:#718096;">特筆すべき懸念点は見つかりませんでした。</p>');
 
-  document.getElementById('ai-explain').innerHTML = linkifyGlossary(`<p><span class="persona">AI診断士：</span>${persona}</p>`);
+  document.getElementById('ai-explain').innerHTML = linkifyGlossary(`<p><span class="persona">まとめ：</span>${persona}</p>`);
 
   /* ---- フェーズ1: 5項目評価 ---- */
   const subScores = computeSubScores({ priceJudgement, isIsshiki, isPushy, discount, paintActive, waterActive, isNoPaintName, isNoRepair, isNoDrain, waterproofMethod, contentsReviewed });
@@ -1642,7 +1642,7 @@ function calculateDiagnostic(e) {
   document.getElementById('price-judgement-badge').textContent = `${priceJudgement.icon} ${priceJudgement.label}`;
   const pricePointsHint = document.getElementById('price-judgement-hint');
   const pricePointsEl = document.getElementById('price-judgement-points');
-  if (priceJudgement.label === '高すぎる可能性') {
+  if (priceJudgement.label === '目安より大きく高め') {
     pricePointsHint.textContent = '高くなっている理由の候補：';
     pricePointsHint.style.display = 'block';
     pricePointsEl.innerHTML = linkifyGlossary(EXPENSIVE_REASON_POINTS.map(p => `<li>${p}</li>`).join(''));
@@ -2320,7 +2320,7 @@ function checkLibraries() {
     box.className = 'fail';
     let missing = [];
     if (!pdfOk) missing.push('PDF読み取り');
-    if (!ocrOk) missing.push('写真の文字読み取り(AI-OCR)');
+    if (!ocrOk) missing.push('写真の文字読み取り');
     box.innerHTML = `⚠️ ${missing.join('・')}の部品をインターネットから取得できませんでした。<br>自動読み取りはご利用いただけませんが、下の「文字を貼り付ける」欄への直接入力や、フォームへの手入力は問題なくご利用いただけます。<br><span style="font-size:11px;">(考えられる原因：インターネットに繋がっていない／会社や学校のネットワークでセキュリティソフトが外部サイトの読み込みをブロックしている、など。Wi-Fiやモバイル回線を変えて試すと直ることがあります)</span>`;
   }
 }
